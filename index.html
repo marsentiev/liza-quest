@@ -1404,6 +1404,62 @@
         } catch (e) {}
       }
 
+      // Мягкий спокойный звук правильного ответа
+      function playSuccessSfx() {
+        if (!bgmEnabled) return;
+        try {
+          const ctx = ensureAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            const t = now + idx * 0.11;
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1200, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.08, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.3);
+          });
+        } catch (e) {}
+      }
+
+      // Спокойный мягкий звук ошибки (без резкости)
+      function playErrorSfx() {
+        if (!bgmEnabled) return;
+        try {
+          const ctx = ensureAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [246.94, 207.65].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            const t = now + idx * 0.12;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(650, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.075, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.26);
+          });
+        } catch (e) {}
+      }
+
       function attachHintHandler(btnId, boxId) {
         const btn = document.getElementById(btnId);
         const box = document.getElementById(boxId);
@@ -1434,12 +1490,14 @@
             const idx = Number(btn.getAttribute('data-idx'));
             if (idx === opts.correctIdx) {
               btn.classList.add('correct');
+              playSuccessSfx();
               fb.className = 'feedback ok';
               fb.textContent = opts.successMsg || 'Печать снята! Идём дальше!';
               buttons.forEach(b => b.disabled = true);
               setTimeout(() => goToStep(state.step + 1), 750);
             } else {
               btn.classList.add('wrong');
+              playErrorSfx();
               fb.className = 'feedback err';
               fb.textContent = 'Не совсем так! Подумай и попробуй другой вариант.';
               setTimeout(() => btn.classList.remove('wrong'), 450);
@@ -1471,6 +1529,7 @@
 
         function verify() {
           if (checkTextAnswer(input.value, opts.answers)) {
+            playSuccessSfx();
             fb.className = 'feedback ok';
             fb.textContent = opts.successMsg || 'Верно! Печать разрушена!';
             btn.disabled = true;
@@ -1479,6 +1538,7 @@
               else goToStep(state.step + 1);
             }, 750);
           } else {
+            playErrorSfx();
             fb.className = 'feedback err';
             fb.textContent = 'Пока не сходится. Проверь ещё раз или загляни в подсказку!';
           }
@@ -1783,12 +1843,14 @@
               fb.className = 'feedback ok';
               fb.textContent = 'Верно! Сыграно струн: ' + progressIdx + ' из 4';
               if (progressIdx === 4) {
+                playSuccessSfx();
                 fb.textContent = 'Безупречный слух, виолончелистка!';
                 setTimeout(() => goToStep(6), 800);
               }
             } else {
               progressIdx = 0;
               cols.forEach(c => c.classList.remove('done'));
+              playErrorSfx();
               fb.className = 'feedback err';
               fb.textContent = 'Ошибка в высоте звука! Попробуй снова с самой низкой или послушай ещё раз.';
             }
@@ -2147,6 +2209,7 @@
               if (userStep === sequence.length) {
                 if (roundIdx < rounds.length - 1) {
                   roundIdx++;
+                  playSuccessSfx();
                   fb.className = 'feedback ok';
                   fb.textContent = 'Точно! Переходим к следующему раунду...';
                   isPlayingSeq = true;
@@ -2156,12 +2219,14 @@
                   }, 900);
                   melodyTimers.push(t);
                 } else {
+                  playSuccessSfx();
                   fb.className = 'feedback ok';
                   fb.textContent = 'Идеальный слух! Мелодия восстановлена!';
                   setTimeout(() => goToStep(13), 800);
                 }
               }
             } else {
+              playErrorSfx();
               fb.className = 'feedback err';
               fb.textContent = 'Не та нота! Слушай раунд ещё раз...';
               isPlayingSeq = true;
@@ -2309,7 +2374,7 @@
               if (idx === item.correct) {
                 btn.classList.add('correct');
                 btns.forEach(b => b.disabled = true);
-                playNote(440 + qIdx * 60, 0.35);
+                playSuccessSfx();
                 if (qIdx < questions.length - 1) {
                   fb.className = 'feedback ok';
                   fb.textContent = 'Верно! Следующий вопрос экзамена...';
@@ -2322,6 +2387,7 @@
                 }
               } else {
                 btn.classList.add('wrong');
+                playErrorSfx();
                 fb.className = 'feedback err';
                 fb.textContent = 'Не совсем так! Подумай как настоящий музыкант.';
                 setTimeout(() => btn.classList.remove('wrong'), 450);
@@ -2458,11 +2524,13 @@
         const fb = document.getElementById('ansFeedback');
         btn.addEventListener('click', () => {
           if (checkTextAnswer(input.value, '21, двадцать один')) {
+            playSuccessSfx();
             fb.className = 'feedback ok';
             fb.textContent = 'Сейф взломан!';
             btn.disabled = true;
             setTimeout(() => goToStep(22), 750);
           } else {
+            playErrorSfx();
             fb.className = 'feedback err';
             fb.textContent = 'Не подходит! Посчитай разницу между соседними числами.';
           }
@@ -2553,7 +2621,7 @@
           if (correctCount === 9) {
             fb.className = 'feedback ok';
             fb.textContent = 'Печать собрана! Остался последний шаг!';
-            playNote(523.25, 0.6);
+            playSuccessSfx();
             setTimeout(() => goToStep(23), 850);
           } else {
             fb.textContent = `На своём месте: ${correctCount} из 9 (подсвечены золотой рамкой)`;
