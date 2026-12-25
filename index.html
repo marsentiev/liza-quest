@@ -95,6 +95,19 @@
       text-transform: uppercase;
       color: var(--cyan);
       margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .bgm-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
     }
 
     .seals {
@@ -887,7 +900,10 @@
     <header class="topbar" id="topbar" style="display:none;">
       <div class="topbar-head">
         <span>🛡️ Печати Ханмуна</span>
-        <span id="stepCounter">Этап 1 из 20</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="stepCounter">Этап 1 из 23</span>
+          <button type="button" class="bgm-btn" id="bgmToggleBtn" title="Музыка">🔊</button>
+        </div>
       </div>
       <div class="seals" id="sealsBar"></div>
     </header>
@@ -1011,6 +1027,101 @@
       let darkTimer = null;
       let melodyTimers = [];
       let audioCtx = null;
+      let bgmEnabled = true;
+      let bgmTimer = null;
+      let bgmStepIdx = 0;
+      const BGM_SILENT_STEPS = [0, 5, 12, 15, 16, 24];
+
+      function ensureAudioCtx() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+
+      function updateBgmButton() {
+        const btn = document.getElementById('bgmToggleBtn');
+        if (!btn) return;
+        btn.textContent = bgmEnabled ? '🔊' : '🔇';
+      }
+
+      function stopBgm() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function playBgmTick() {
+        if (!bgmEnabled || BGM_SILENT_STEPS.includes(state.step)) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+
+        // Прогрессия: Ля минор -> Фа мажор -> До мажор -> Соль мажор (по 4 шага)
+        const chords = [
+          { bass: 110.00, arp: [220.00, 261.63, 329.63, 440.00] },
+          { bass: 87.31,  arp: [174.61, 220.00, 261.63, 349.23] },
+          { bass: 130.81, arp: [261.63, 329.63, 392.00, 523.25] },
+          { bass: 98.00,  arp: [196.00, 246.94, 293.66, 392.00] }
+        ];
+        const chord = chords[Math.floor(bgmStepIdx / 4) % chords.length];
+        const noteIdx = bgmStepIdx % 4;
+        const now = ctx.currentTime;
+
+        // Мягкий бас на первой доле каждого такта
+        if (noteIdx === 0) {
+          const bOsc = ctx.createOscillator();
+          const bGain = ctx.createGain();
+          bOsc.type = 'sine';
+          bOsc.frequency.setValueAtTime(chord.bass, now);
+          bGain.gain.setValueAtTime(0.001, now);
+          bGain.gain.linearRampToValueAtTime(0.055, now + 0.04);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          bOsc.connect(bGain);
+          bGain.connect(ctx.destination);
+          bOsc.start(now);
+          bOsc.stop(now + 0.9);
+        }
+
+        // Лёгкое синт-поп арпеджио
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(chord.arp[noteIdx], now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1100, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+
+        bgmStepIdx = (bgmStepIdx + 1) % 16;
+      }
+
+      function startBgm() {
+        if (!bgmEnabled || bgmTimer || BGM_SILENT_STEPS.includes(state.step)) return;
+        ensureAudioCtx();
+        bgmTimer = setInterval(playBgmTick, 268);
+      }
+
+      function syncBgmForStep(step) {
+        updateBgmButton();
+        if (!bgmEnabled || BGM_SILENT_STEPS.includes(step)) {
+          stopBgm();
+        } else {
+          startBgm();
+        }
+      }
 
       // --- UTF-8 URL-safe Base64 ---
       function encodeConfigB64(obj) {
@@ -1163,19 +1274,110 @@
         }
       }
 
+      // --- Праздничные хлопушки, фанфара и аплодисменты ---
+      function playPopSound(ctx, startTime) {
+        const len = Math.floor(ctx.sampleRate * 0.16);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.025));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1350, startTime);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.45, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.15);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(startTime);
+
+        const punch = ctx.createOscillator();
+        const pGain = ctx.createGain();
+        punch.type = 'sine';
+        punch.frequency.setValueAtTime(160, startTime);
+        punch.frequency.exponentialRampToValueAtTime(45, startTime + 0.11);
+        pGain.gain.setValueAtTime(0.32, startTime);
+        pGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.12);
+        punch.connect(pGain);
+        pGain.connect(ctx.destination);
+        punch.start(startTime);
+        punch.stop(startTime + 0.13);
+      }
+
+      function playApplauseSound(ctx, startTime) {
+        const totalClaps = 38;
+        for (let c = 0; c < totalClaps; c++) {
+          const offset = (c * 0.075) + Math.random() * 0.04;
+          const t = startTime + offset;
+          const dur = 0.055;
+          const len = Math.floor(ctx.sampleRate * dur);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.012));
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(900 + Math.random() * 1300, t);
+          bp.Q.setValueAtTime(1.4, t);
+          const env = ctx.createGain();
+          const fade = Math.max(0.15, 1 - c / totalClaps);
+          env.gain.setValueAtTime(0.14 * fade, t);
+          env.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(bp);
+          bp.connect(env);
+          env.connect(ctx.destination);
+          src.start(t);
+        }
+      }
+
+      function playFinaleCelebration() {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // 3 хлопушки
+        playPopSound(ctx, now + 0.02);
+        playPopSound(ctx, now + 0.34);
+        playPopSound(ctx, now + 0.70);
+
+        // Праздничная фанфара
+        const fanfare = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        fanfare.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          const t = now + 0.12 + idx * 0.11;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.16, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.6);
+        });
+
+        // Аплодисменты
+        playApplauseSound(ctx, now + 0.45);
+      }
+
       // --- Web Audio API ---
       function playNote(freq, duration = 0.85, wave = 'sawtooth') {
         try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          if (!audioCtx) audioCtx = new Ctx();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const ctx = ensureAudioCtx();
+          if (!ctx) return;
 
-          const now = audioCtx.currentTime;
-          const osc1 = audioCtx.createOscillator();
-          const osc2 = audioCtx.createOscillator();
-          const filter = audioCtx.createBiquadFilter();
-          const gain = audioCtx.createGain();
+          const now = ctx.currentTime;
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
 
           osc1.type = wave;
           osc1.frequency.setValueAtTime(freq, now);
@@ -1193,7 +1395,7 @@
           osc1.connect(filter);
           osc2.connect(filter);
           filter.connect(gain);
-          gain.connect(audioCtx.destination);
+          gain.connect(ctx.destination);
 
           osc1.start(now);
           osc2.start(now);
@@ -1306,7 +1508,10 @@
           </div>
           <button type="button" class="btn btn-gold" id="startQuestBtn">🚀 Начать миссию!</button>
         `;
-        document.getElementById('startQuestBtn').addEventListener('click', () => goToStep(1));
+        document.getElementById('startQuestBtn').addEventListener('click', () => {
+          ensureAudioCtx();
+          goToStep(1);
+        });
       }
 
       // --- Этап 2: Плавный сканер демонов ---
@@ -2458,13 +2663,20 @@
             <div class="treasure-place">${escapeHtml(config.treasure)}</div>
           </div>
           <p class="muted" style="text-align:center;">Желаем яркой музыки, точных бросков, быстрых побед и самых волшебных приключений в твои 10 лет!</p>
+          <button type="button" class="btn btn-gold" id="replayFinaleBtn">🎉 Запустить салют и хлопушки ещё раз!</button>
         `;
         launchConfetti();
+        playFinaleCelebration();
+        document.getElementById('replayFinaleBtn').addEventListener('click', () => {
+          launchConfetti();
+          playFinaleCelebration();
+        });
       }
 
       // --- Главный маршрутизатор ---
       function render() {
         renderSeals();
+        syncBgmForStep(state.step);
         switch (state.step) {
           case 0:
             renderWelcome();
@@ -2862,6 +3074,12 @@
         const target = Number(jumpSelect.value);
         parentModal.classList.remove('open');
         goToStep(target);
+      });
+
+      document.getElementById('bgmToggleBtn').addEventListener('click', () => {
+        bgmEnabled = !bgmEnabled;
+        if (bgmEnabled) ensureAudioCtx();
+        syncBgmForStep(state.step);
       });
 
       loadProgress();
