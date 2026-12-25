@@ -1,0 +1,2872 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Хантрикс: Миссия 10 лет — Квест для Лизочка</title>
+  <style>
+    :root {
+      --bg-deep: #0b0718;
+      --bg-mid: #1a0d36;
+      --card-bg: rgba(24, 14, 52, 0.9);
+      --card-border: rgba(0, 229, 255, 0.28);
+      --pink: #ff2e93;
+      --cyan: #00e5ff;
+      --gold: #ffd166;
+      --violet: #9d4edd;
+      --green: #2ee59d;
+      --danger: #ff4d6d;
+      --text: #f6f3ff;
+      --muted: #b9b0d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 10%, #2a1154 0%, var(--bg-mid) 40%, var(--bg-deep) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255, 46, 147, 0.16), transparent 40%),
+        radial-gradient(circle at 15% 80%, rgba(0, 229, 255, 0.14), transparent 45%);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top progress bar: 20 Hanmoon seals */
+    .topbar {
+      background: rgba(17, 10, 38, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 10px 12px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .topbar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .seals {
+      display: grid;
+      grid-template-columns: repeat(23, 1fr);
+      gap: 2px;
+    }
+
+    .seal {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.25s ease;
+    }
+
+    .seal.done {
+      background: linear-gradient(90deg, var(--gold), #ff9f1c);
+      border-color: #ffe8a3;
+      box-shadow: 0 0 8px rgba(255, 209, 102, 0.7);
+    }
+
+    .seal.active {
+      background: linear-gradient(90deg, var(--pink), var(--cyan));
+      border-color: #fff;
+      box-shadow: 0 0 10px rgba(255, 46, 147, 0.85);
+      transform: scaleY(1.25);
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 20px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, rgba(255, 46, 147, 0.22), rgba(0, 229, 255, 0.22));
+      border: 1px solid rgba(255, 46, 147, 0.45);
+      color: #ffd6eb;
+      margin-bottom: 10px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px 0;
+      line-height: 1.22;
+    }
+
+    h1 {
+      font-size: 25px;
+      background: linear-gradient(90deg, #fff 0%, var(--cyan) 50%, var(--pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: 20px;
+      color: #fff;
+    }
+
+    p {
+      margin: 0 0 12px 0;
+      color: var(--text);
+      font-size: 15.5px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hero-box {
+      background: linear-gradient(135deg, rgba(255, 46, 147, 0.14), rgba(0, 229, 255, 0.12));
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 18px;
+      padding: 14px;
+      margin: 12px 0 16px;
+    }
+
+    .team-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .member-pill {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--pink), #b5179e);
+      box-shadow: 0 8px 20px rgba(255, 46, 147, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #00b4d8, #0077b6);
+      box-shadow: 0 8px 20px rgba(0, 229, 255, 0.25);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ffb703, #fb8500);
+      color: #1c1000;
+      box-shadow: 0 8px 20px rgba(255, 183, 3, 0.35);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: none;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 10px 14px;
+    }
+
+    .btn-small {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
+
+    /* Options / Inputs */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:active { transform: scale(0.985); background: rgba(0, 229, 255, 0.18); }
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: rgba(255, 77, 109, 0.22);
+      animation: shake 0.3s ease;
+    }
+    .option-btn.correct {
+      border-color: var(--green);
+      background: rgba(46, 229, 157, 0.25);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    input[type="text"], input[type="number"], input[type="password"], textarea, select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: rgba(10, 6, 24, 0.88);
+      color: #fff;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(255, 46, 147, 0.2);
+    }
+
+    .feedback {
+      min-height: 22px;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 8px 0;
+    }
+    .feedback.err { color: #ff8fa3; }
+    .feedback.ok { color: var(--green); }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 209, 102, 0.12);
+      border: 1px dashed rgba(255, 209, 102, 0.5);
+      color: #ffe9a8;
+      font-size: 14px;
+      display: none;
+    }
+    .hint-box.open { display: block; animation: fadeIn 0.2s ease; }
+
+    /* Rebus & Puzzle Boxes */
+    .rebus-box {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(0, 229, 255, 0.08));
+      border: 2px solid rgba(255, 209, 102, 0.45);
+      border-radius: 20px;
+      padding: 18px 12px;
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .rebus-token {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rebus-plus {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .rebus-emoji {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 48px;
+      line-height: 1;
+      padding: 6px 10px;
+      border-radius: 16px;
+      background: rgba(11, 7, 24, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .rebus-tag {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+
+    .rebus-commas {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--pink);
+      align-self: flex-start;
+      margin-left: -4px;
+    }
+
+    /* Mirror box */
+    .mirror-box {
+      background: linear-gradient(135deg, #12092b, #23114d);
+      border: 2px dashed var(--cyan);
+      border-radius: 18px;
+      padding: 24px 12px;
+      margin: 14px 0;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .mirror-text {
+      display: inline-block;
+      transform: scaleX(-1);
+      font-size: 20px;
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+      color: var(--gold);
+      text-shadow: 0 0 10px rgba(255, 209, 102, 0.45);
+      user-select: none;
+    }
+
+    /* Alphabet & Phone keypad */
+    .alphabet-strip {
+      background: rgba(10, 6, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      text-align: center;
+      margin: 10px 0;
+      line-height: 1.7;
+    }
+
+    .cipher-word {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-align: center;
+      color: var(--gold);
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 209, 102, 0.12);
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      margin: 10px 0;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .key-cell {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .key-num {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .key-letters {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fff;
+      margin-top: 3px;
+    }
+
+    /* Camera Stage */
+    .cam-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 56vh;
+      border-radius: 20px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #25134d, #0a0517);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.25);
+      margin: 12px 0;
+      user-select: none;
+    }
+
+    .cam-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cam-overlay {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .cam-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .hud-pill {
+      background: rgba(11, 7, 24, 0.8);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .ar-target {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 70px;
+      height: 70px;
+      cursor: pointer;
+      z-index: 5;
+      will-change: transform;
+      user-select: none;
+    }
+
+    .radar-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.14) 1px, transparent 1px);
+      background-size: 32px 32px;
+      display: none;
+    }
+    .radar-grid.active { display: block; }
+
+    .reticle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 96px;
+      height: 96px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 0 9999px rgba(8, 4, 20, 0.32);
+      pointer-events: none;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .reticle.match {
+      border-color: var(--green);
+      box-shadow: 0 0 24px var(--green), 0 0 0 9999px rgba(8, 4, 20, 0.2);
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .color-meter-wrap {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      background: rgba(11, 7, 24, 0.84);
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      z-index: 4;
+    }
+
+    .meter-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      transition: width 0.12s linear;
+    }
+
+    /* Cello strings */
+    .cello-board {
+      background: linear-gradient(180deg, #3c1e12 0%, #241008 100%);
+      border: 2px solid #8a5a36;
+      border-radius: 20px;
+      padding: 16px 14px;
+      margin: 12px 0;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .strings-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      height: 200px;
+    }
+
+    .string-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 8px 4px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 209, 102, 0.18);
+    }
+
+    .string-col.done {
+      background: rgba(46, 229, 157, 0.18);
+      border-color: var(--green);
+    }
+
+    .string-wire {
+      flex: 1;
+      width: var(--w, 4px);
+      margin: 8px 0;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #d9c39e, #fff2d6, #b08c57);
+      box-shadow: 0 0 8px rgba(255, 209, 102, 0.35);
+    }
+
+    .string-col.vibrating .string-wire {
+      animation: vibrate 0.28s linear 2;
+      background: linear-gradient(90deg, var(--cyan), #fff, var(--pink));
+      box-shadow: 0 0 14px var(--cyan);
+    }
+
+    @keyframes vibrate {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    .string-label { font-size: 16px; font-weight: 800; color: var(--gold); }
+    .string-sub { font-size: 12px; color: var(--muted); }
+
+    /* Melody Memory Pads */
+    .melody-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .melody-pad {
+      height: 80px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .melody-pad:active, .melody-pad.lit {
+      transform: scale(0.96);
+      filter: brightness(1.45);
+      box-shadow: 0 0 26px currentColor;
+      border-color: #fff;
+    }
+
+    /* Voice meter */
+    .voice-box {
+      background: rgba(11, 7, 24, 0.72);
+      border: 2px solid rgba(255, 46, 147, 0.45);
+      border-radius: 18px;
+      padding: 18px 14px;
+      margin: 12px 0;
+      text-align: center;
+    }
+
+    /* Scratch fog card */
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      height: 150px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: linear-gradient(135deg, #25134d, #13092b);
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scratch-secret {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-align: center;
+      padding: 10px;
+    }
+
+    #fogCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* 3x3 Puzzle */
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 300px;
+      margin: 12px auto;
+      padding: 6px;
+      background: rgba(11, 7, 24, 0.85);
+      border-radius: 16px;
+      border: 2px solid rgba(0, 229, 255, 0.4);
+    }
+
+    .puzzle-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .puzzle-tile.selected {
+      border-color: var(--pink);
+      transform: scale(0.94);
+      box-shadow: 0 0 14px var(--pink);
+    }
+
+    .puzzle-tile.correct-pos {
+      border-color: var(--gold);
+    }
+
+    .puzzle-tile svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Photo preview */
+    .photo-frame {
+      width: 100%;
+      border-radius: 18px;
+      border: 2px solid var(--pink);
+      padding: 6px;
+      background: rgba(255, 46, 147, 0.12);
+      margin: 12px 0;
+      display: none;
+    }
+    .photo-frame.show { display: block; }
+    .photo-frame img {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+      max-height: 300px;
+      object-fit: cover;
+    }
+
+    /* Final treasure card */
+    .treasure-box {
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.2), rgba(255, 46, 147, 0.18));
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 0 28px rgba(255, 209, 102, 0.3);
+      margin: 14px 0;
+    }
+
+    .treasure-place {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    /* Footer parent trigger */
+    .footer-link {
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .parent-trigger {
+      background: none;
+      border: none;
+      color: rgba(185, 176, 216, 0.55);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 8px 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 3, 16, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 50;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 14px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: #170e33;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 22px;
+      padding: 18px;
+      margin: auto 0;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .preset-chip {
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      background: rgba(255, 209, 102, 0.12);
+      color: #ffe8a3;
+      font-size: 12.5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 5px;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="app">
+    <header class="topbar" id="topbar" style="display:none;">
+      <div class="topbar-head">
+        <span>🛡️ Печати Ханмуна</span>
+        <span id="stepCounter">Этап 1 из 20</span>
+      </div>
+      <div class="seals" id="sealsBar"></div>
+    </header>
+
+    <section class="card" id="stageContainer"></section>
+
+    <div class="footer-link">
+      <button class="parent-trigger" id="openParentBtn" type="button">⚙️ Для родителей</button>
+    </div>
+  </main>
+
+  <!-- Режим родителя -->
+  <div class="modal-backdrop" id="parentModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">⚙️ Режим родителя</h2>
+        <button class="btn btn-ghost btn-small" id="closeParentBtn" type="button">Закрыть</button>
+      </div>
+
+      <div id="pinGate">
+        <p class="muted">Введите код доступа, чтобы настроить семейные вопросы, место тайника или проверить этапы (код по умолчанию: <b>1010</b>).</p>
+        <input type="password" inputmode="numeric" id="pinInput" placeholder="Код (1010)" />
+        <div class="feedback err" id="pinError"></div>
+        <button class="btn" id="pinSubmitBtn" type="button">Войти</button>
+      </div>
+
+      <div id="parentEditor" style="display:none;">
+        <label class="field-label">🎁 Где спрятан подарок (подсказка на финале):</label>
+        <div class="preset-row" id="presetRow">
+          <button type="button" class="preset-chip" data-place="Загляни в свой футляр от виолончели!">🎻 Футляр виолончели</button>
+          <button type="button" class="preset-chip" data-place="Проверь барабан стиральной машины!">🫧 Стиральная машина</button>
+          <button type="button" class="preset-chip" data-place="Выйди на балкон и посмотри в укромном углу!">🌤️ Балкон</button>
+          <button type="button" class="preset-chip" data-place="Открой большой шкаф в прихожей!">🚪 Шкаф в прихожей</button>
+          <button type="button" class="preset-chip" data-place="Посмотри под своей кроватью!">🛏️ Под кроватью</button>
+          <button type="button" class="preset-chip" data-place="Загляни в духовку на кухне (она выключена)!">🍳 Духовка</button>
+        </div>
+        <textarea id="cfgTreasure" rows="2" placeholder="Например: Ищи на верхней полке шкафа в прихожей!"></textarea>
+
+        <div class="divider"></div>
+        <label class="field-label">📍 3 записки по квартире (напишите от руки):</label>
+        <p class="muted" style="font-size:12.5px; margin-bottom:8px;">Положите 3 бумажки с цифрами в указанные места (или впишите свои):</p>
+        <label class="field-label">Точка №1 (этап 6) — подсказка и код:</label>
+        <textarea id="cfgSpot1Text" rows="2"></textarea>
+        <input type="text" id="cfgSpot1Code" placeholder="Код 1 (например: 314)" />
+        <label class="field-label">Точка №2 (этап 13) — подсказка и код:</label>
+        <textarea id="cfgSpot2Text" rows="2"></textarea>
+        <input type="text" id="cfgSpot2Code" placeholder="Код 2 (например: 729)" />
+        <label class="field-label">Точка №3 (этап 19) — подсказка и код:</label>
+        <textarea id="cfgSpot3Text" rows="2"></textarea>
+        <input type="text" id="cfgSpot3Code" placeholder="Код 3 (например: 482)" />
+
+        <div class="divider"></div>
+        <label class="field-label">👨‍👩‍👧 Этап 23 (ключ 1) — Семейный вопрос №1:</label>
+        <textarea id="cfgQ9" rows="2"></textarea>
+        <label class="field-label">Правильные ответы (через запятую):</label>
+        <input type="text" id="cfgA9" placeholder="например: 10, десять" />
+        <label class="field-label">Подсказка:</label>
+        <input type="text" id="cfgH9" />
+
+        <div class="divider"></div>
+        <label class="field-label">💖 Этап 23 (ключ 2) — Семейный вопрос №2:</label>
+        <textarea id="cfgQ10" rows="2"></textarea>
+        <label class="field-label">Правильные ответы (через запятую):</label>
+        <input type="text" id="cfgA10" placeholder="например: лиза, лизочек, я" />
+        <label class="field-label">Подсказка:</label>
+        <input type="text" id="cfgH10" />
+
+        <div class="feedback ok" id="parentSaveStatus"></div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+          <button class="btn btn-gold" id="saveAndCopyBtn" type="button">💾 Сохранить и скопировать ссылку</button>
+          <button class="btn btn-ghost" id="resetProgressBtn" type="button">🔄 Сбросить прогресс прохождения</button>
+        </div>
+
+        <div class="divider"></div>
+        <label class="field-label">🔎 Перейти к этапу (для быстрой проверки):</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="jumpStepSelect" style="margin-bottom:0;"></select>
+          <button class="btn btn-cyan btn-small" id="jumpStepBtn" type="button">Открыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TOTAL_STEPS = 23;
+      const STORAGE_PROGRESS_KEY = 'lizochek_quest_progress_v4';
+      const STORAGE_CONFIG_KEY = 'lizochek_quest_config_v2';
+      const STORAGE_PHOTO_KEY = 'lizochek_quest_photo_v1';
+      const PARENT_PIN = '1010';
+
+      const DEFAULT_CONFIG = {
+        treasure: 'Ищи свой юбилейный подарок там, где он ждёт настоящую охотницу! (Родители могут вписать точное место через «Для родителей»)',
+        spot1Text: 'Полюбуйся, посмотри — полюс северный внутри! Там сверкает снег и лёд, там сама зима живёт. Навсегда нам эту зиму привезли из магазина. Загляни туда и найди бумажку с секретным кодом!',
+        spot1Code: '314',
+        spot2Text: 'Ей набили мягкий бок, закружилась, как волчок. В мыльной пене поплясала — и одежда чистой стала! Осмотри её вокруг и внутри — там спрятана записка с кодом!',
+        spot2Code: '729',
+        spot3Text: 'Мягкая, пушистая, сны в себе хранит. Кто к ней прикоснётся — крепко-крепко спит. Под неё ты загляни — там секретный код найди!',
+        spot3Code: '482',
+        q9: 'Сколько свечек должно гореть на твоём праздничном торте сегодня в честь первого большого юбилея?',
+        a9: '10, десять',
+        h9: 'Посмотри на главную цифру твоего сегодняшнего праздника!',
+        q10: 'Кто в этой квартире сегодня самая главная звезда, отличница, виолончелистка, баскетболистка и повелительница лошадей?',
+        a10: 'лиза, лизочек, елизавета, я',
+        h10: 'Подойди к зеркалу и улыбнись!'
+      };
+
+      let state = {
+        step: 0, // 0 = старт, 1..23 = этапы, 24 = финал
+        photoDataUrl: ''
+      };
+
+      let activeStream = null;
+      let micStream = null;
+      let micRaf = null;
+      let scannerRaf = null;
+      let colorTimer = null;
+      let darkTimer = null;
+      let melodyTimers = [];
+      let audioCtx = null;
+
+      // --- UTF-8 URL-safe Base64 ---
+      function encodeConfigB64(obj) {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodeConfigB64(str) {
+        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      }
+
+      function loadConfig() {
+        try {
+          const hash = window.location.hash || '';
+          const match = hash.match(/#q=([A-Za-z0-9\-_]+)/);
+          if (match && match[1]) {
+            const parsed = decodeConfigB64(match[1]);
+            const merged = Object.assign({}, DEFAULT_CONFIG, parsed);
+            localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(merged));
+            return merged;
+          }
+        } catch (e) {}
+        try {
+          const saved = localStorage.getItem(STORAGE_CONFIG_KEY);
+          if (saved) return Object.assign({}, DEFAULT_CONFIG, JSON.parse(saved));
+        } catch (e) {}
+        return Object.assign({}, DEFAULT_CONFIG);
+      }
+
+      let config = loadConfig();
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_PROGRESS_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (typeof p.step === 'number' && p.step >= 0 && p.step <= TOTAL_STEPS + 1) {
+              state.step = p.step;
+            }
+          }
+          const ph = localStorage.getItem(STORAGE_PHOTO_KEY);
+          if (ph) state.photoDataUrl = ph;
+        } catch (e) {}
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify({ step: state.step }));
+        } catch (e) {}
+      }
+
+      function stopMedia() {
+        if (colorTimer) {
+          clearInterval(colorTimer);
+          colorTimer = null;
+        }
+        if (darkTimer) {
+          clearInterval(darkTimer);
+          darkTimer = null;
+        }
+        if (scannerRaf) {
+          cancelAnimationFrame(scannerRaf);
+          scannerRaf = null;
+        }
+        if (micRaf) {
+          cancelAnimationFrame(micRaf);
+          micRaf = null;
+        }
+        melodyTimers.forEach(t => clearTimeout(t));
+        melodyTimers = [];
+
+        if (activeStream) {
+          activeStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+          activeStream = null;
+        }
+        if (micStream) {
+          micStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+          micStream = null;
+        }
+      }
+
+      function goToStep(nextStep) {
+        stopMedia();
+        state.step = nextStep;
+        saveProgress();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function normalizeAnswer(val) {
+        return String(val || '')
+          .trim()
+          .toLowerCase()
+          .replace(/ё/g, 'е')
+          .replace(/[.,!?;:"'«»()]/g, '')
+          .replace(/\s+/g, ' ');
+      }
+
+      function checkTextAnswer(inputVal, expectedCsv) {
+        const norm = normalizeAnswer(inputVal);
+        if (!norm) return false;
+        const variants = String(expectedCsv || '')
+          .split(',')
+          .map(s => normalizeAnswer(s))
+          .filter(Boolean);
+        return variants.includes(norm);
+      }
+
+      function renderSeals() {
+        const topbar = document.getElementById('topbar');
+        const sealsBar = document.getElementById('sealsBar');
+        const counter = document.getElementById('stepCounter');
+
+        if (state.step === 0) {
+          topbar.style.display = 'none';
+        } else if (state.step > TOTAL_STEPS) {
+          topbar.style.display = 'block';
+          counter.textContent = '23 / 23 — Барьер восстановлен!';
+        } else {
+          topbar.style.display = 'block';
+          counter.textContent = 'Этап ' + state.step + ' из ' + TOTAL_STEPS;
+        }
+
+        sealsBar.innerHTML = '';
+        for (let i = 1; i <= TOTAL_STEPS; i++) {
+          const el = document.createElement('div');
+          el.className = 'seal' + (i < state.step || state.step > TOTAL_STEPS ? ' done' : (i === state.step ? ' active' : ''));
+          sealsBar.appendChild(el);
+        }
+      }
+
+      // --- Web Audio API ---
+      function playNote(freq, duration = 0.85, wave = 'sawtooth') {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+
+          osc1.type = wave;
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 0.5, now);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(950, now);
+          filter.frequency.exponentialRampToValueAtTime(340, now + duration);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.24, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + duration + 0.05);
+          osc2.stop(now + duration + 0.05);
+        } catch (e) {}
+      }
+
+      function attachHintHandler(btnId, boxId) {
+        const btn = document.getElementById(btnId);
+        const box = document.getElementById(boxId);
+        if (btn && box) {
+          btn.addEventListener('click', () => box.classList.toggle('open'));
+        }
+      }
+
+      function renderQuizStage(opts) {
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">${opts.badge}</div>
+          <h2>${opts.title}</h2>
+          <p>${opts.question}</p>
+          <div class="options" id="quizOptions">
+            ${opts.options.map((o, idx) => `<button type="button" class="option-btn" data-idx="${idx}">${escapeHtml(o)}</button>`).join('')}
+          </div>
+          <div class="feedback" id="quizFeedback"></div>
+          <button type="button" class="btn btn-ghost" id="hintBtn">💡 Подсказка от ${opts.hero}</button>
+          <div class="hint-box" id="hintBox">${opts.hint}</div>
+        `;
+        attachHintHandler('hintBtn', 'hintBox');
+
+        const buttons = container.querySelectorAll('.option-btn');
+        const fb = document.getElementById('quizFeedback');
+        buttons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-idx'));
+            if (idx === opts.correctIdx) {
+              btn.classList.add('correct');
+              fb.className = 'feedback ok';
+              fb.textContent = opts.successMsg || 'Печать снята! Идём дальше!';
+              buttons.forEach(b => b.disabled = true);
+              setTimeout(() => goToStep(state.step + 1), 750);
+            } else {
+              btn.classList.add('wrong');
+              fb.className = 'feedback err';
+              fb.textContent = 'Не совсем так! Подумай и попробуй другой вариант.';
+              setTimeout(() => btn.classList.remove('wrong'), 450);
+            }
+          });
+        });
+      }
+
+      function renderInputStage(opts) {
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">${opts.badge}</div>
+          <h2>${opts.title}</h2>
+          <p>${opts.question}</p>
+          ${opts.extraHtml || ''}
+          <input type="${opts.inputType || 'text'}" ${opts.numeric ? 'inputmode="numeric"' : ''} id="ansInput" placeholder="${escapeHtml(opts.placeholder || 'Введи ответ...')}" />
+          <div class="feedback" id="ansFeedback"></div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button type="button" class="btn" id="submitAnsBtn">⚡ Снять печать</button>
+            <button type="button" class="btn btn-ghost" id="hintBtn">💡 Подсказка от ${opts.hero}</button>
+          </div>
+          <div class="hint-box" id="hintBox">${opts.hint}</div>
+        `;
+        attachHintHandler('hintBtn', 'hintBox');
+
+        const input = document.getElementById('ansInput');
+        const btn = document.getElementById('submitAnsBtn');
+        const fb = document.getElementById('ansFeedback');
+
+        function verify() {
+          if (checkTextAnswer(input.value, opts.answers)) {
+            fb.className = 'feedback ok';
+            fb.textContent = opts.successMsg || 'Верно! Печать разрушена!';
+            btn.disabled = true;
+            setTimeout(() => {
+              if (typeof opts.onSuccess === 'function') opts.onSuccess();
+              else goToStep(state.step + 1);
+            }, 750);
+          } else {
+            fb.className = 'feedback err';
+            fb.textContent = 'Пока не сходится. Проверь ещё раз или загляни в подсказку!';
+          }
+        }
+
+        btn.addEventListener('click', verify);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') verify();
+        });
+      }
+
+      // --- Этап 0: Старт ---
+      function renderWelcome() {
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">✨ С Днём Рождения • 10 лет!</div>
+          <h1>Лизочек, миссия Хантрикс начинается!</h1>
+          <p>Сегодня твой первый большой юбилей — <b>10 лет</b>! Король демонов Гви-Ма и банда <i>Саджа Бойз</i> наложили на твой подарок <b>23 хитрые печати</b>.</p>
+          <div class="hero-box">
+            <p style="margin-bottom:6px;"><b>Команда Хантрикс выходит на связь:</b></p>
+            <p class="muted" style="margin-bottom:6px;">«Привет, Лизочек! Тебя ждут реальные поиски по квартире, шпионские шифры, музыка, ребусы, охота с камерой, задачки с подвохом и пазл. Готова?»</p>
+            <div class="team-row">
+              <span class="member-pill">🎤 Руми</span>
+              <span class="member-pill">💃 Мира</span>
+              <span class="member-pill">⚡ Зои</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-gold" id="startQuestBtn">🚀 Начать миссию!</button>
+        `;
+        document.getElementById('startQuestBtn').addEventListener('click', () => goToStep(1));
+      }
+
+      // --- Этап 2: Плавный сканер демонов ---
+      function renderDemonScanner() {
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">📱 Этап 2 • Камера-сканер</div>
+          <h2>Сканер демонов в квартире</h2>
+          <p>Демоны из <i>Саджа Бойз</i> летают по комнате, а рядом с ними кружат <b>золотые ноты Ханмуна</b>. Поймай <b>7 демонов</b>! На ноты не нажимай — они откатывают счётчик назад.</p>
+          <div class="cam-wrap">
+            <video id="camVideo" autoplay playsinline muted></video>
+            <div class="radar-grid" id="radarGrid"></div>
+            <div class="cam-hud">
+              <span class="hud-pill" id="camStatus">Нажми «Включить сканер»</span>
+              <span class="hud-pill">Демоны: <b id="demonScore">0</b> / 7</span>
+            </div>
+            <div class="cam-overlay" id="demonLayer"></div>
+          </div>
+          <div class="feedback" id="scanFeedback"></div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn btn-cyan" id="startCamBtn">📷 Включить сканер</button>
+            <button type="button" class="btn btn-ghost" id="radarFallbackBtn">📡 Включить режим радара (без камеры)</button>
+          </div>
+        `;
+
+        const video = document.getElementById('camVideo');
+        const radar = document.getElementById('radarGrid');
+        const layer = document.getElementById('demonLayer');
+        const statusPill = document.getElementById('camStatus');
+        const scoreEl = document.getElementById('demonScore');
+        const fb = document.getElementById('scanFeedback');
+        const startCamBtn = document.getElementById('startCamBtn');
+        const radarBtn = document.getElementById('radarFallbackBtn');
+
+        let caught = 0;
+        let started = false;
+        const targets = [];
+
+        function makeSvg(kind) {
+          if (kind === 'demon') {
+            return `
+              <svg viewBox="0 0 80 80" width="70" height="70">
+                <path d="M18 28 L12 10 L30 20 Q40 16 50 20 L68 10 L62 28 Q70 46 58 62 Q40 74 22 62 Q10 46 18 28 Z" fill="#9d4edd" stroke="#ff2e93" stroke-width="3"/>
+                <circle cx="30" cy="40" r="5" fill="#ffd166"/>
+                <circle cx="50" cy="40" r="5" fill="#ffd166"/>
+                <path d="M29 53 Q40 60 51 53" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </svg>
+            `;
+          }
+          return `
+            <svg viewBox="0 0 80 80" width="66" height="66">
+              <circle cx="40" cy="40" r="30" fill="rgba(255,209,102,0.22)" stroke="#ffd166" stroke-width="3"/>
+              <path d="M36 52 V24 L54 20 V46" stroke="#ffd166" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <circle cx="31" cy="52" r="6" fill="#ffd166"/>
+              <circle cx="49" cy="46" r="6" fill="#ffd166"/>
+            </svg>
+          `;
+        }
+
+        function randomVel() {
+          const speed = 1.5 + Math.random() * 1.2;
+          const angle = Math.random() * Math.PI * 2;
+          return { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
+        }
+
+        function spawnTargets() {
+          layer.innerHTML = '';
+          targets.length = 0;
+          const w = layer.clientWidth || 300;
+          const h = layer.clientHeight || 360;
+          const kinds = ['demon', 'demon', 'note', 'note'];
+
+          kinds.forEach((kind, i) => {
+            const el = document.createElement('div');
+            el.className = 'ar-target';
+            el.style.filter = kind === 'demon'
+              ? 'drop-shadow(0 0 12px rgba(255, 46, 147, 0.9))'
+              : 'drop-shadow(0 0 10px rgba(255, 209, 102, 0.85))';
+            el.innerHTML = makeSvg(kind);
+            const v = randomVel();
+            const obj = {
+              kind,
+              el,
+              x: 16 + Math.random() * Math.max(40, w - 90),
+              y: 52 + Math.random() * Math.max(40, h - 130),
+              vx: v.vx,
+              vy: v.vy,
+              phase: i * 1.4
+            };
+            el.style.transform = `translate3d(${obj.x}px, ${obj.y}px, 0)`;
+
+            el.addEventListener('click', () => {
+              if (caught >= 7 || state.step !== 2) return;
+              if (obj.kind === 'demon') {
+                caught += 1;
+                scoreEl.textContent = String(caught);
+                fb.className = 'feedback ok';
+                fb.textContent = 'Демон пойман!';
+                playNote(260 + caught * 55, 0.35);
+                if (caught >= 7) {
+                  statusPill.textContent = 'Все 7 демонов изгнаны!';
+                  stopMedia();
+                  layer.innerHTML = '';
+                  setTimeout(() => goToStep(3), 700);
+                  return;
+                }
+              } else {
+                caught = Math.max(0, caught - 1);
+                scoreEl.textContent = String(caught);
+                fb.className = 'feedback err';
+                fb.textContent = 'Ой, это мирная нота! Лови только фиолетовых демонов!';
+                playNote(130, 0.4);
+              }
+              const cw = layer.clientWidth || 300;
+              const ch = layer.clientHeight || 360;
+              obj.x = 12 + Math.random() * Math.max(40, cw - 86);
+              obj.y = 50 + Math.random() * Math.max(40, ch - 125);
+              const nv = randomVel();
+              obj.vx = nv.vx;
+              obj.vy = nv.vy;
+            });
+
+            layer.appendChild(el);
+            targets.push(obj);
+          });
+
+          function animateTargets() {
+            if (state.step !== 2 || caught >= 7) return;
+            const cw = layer.clientWidth || 300;
+            const ch = layer.clientHeight || 360;
+            const maxX = Math.max(20, cw - 72);
+            const maxY = Math.max(60, ch - 74);
+
+            for (let i = 0; i < targets.length; i++) {
+              const t = targets[i];
+              t.phase += 0.05;
+              t.x += t.vx;
+              t.y += t.vy + Math.sin(t.phase) * 0.35;
+
+              if (t.x <= 4) { t.x = 4; t.vx = Math.abs(t.vx); }
+              else if (t.x >= maxX) { t.x = maxX; t.vx = -Math.abs(t.vx); }
+
+              if (t.y <= 48) { t.y = 48; t.vy = Math.abs(t.vy); }
+              else if (t.y >= maxY) { t.y = maxY; t.vy = -Math.abs(t.vy); }
+
+              t.el.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, 0)`;
+            }
+            scannerRaf = requestAnimationFrame(animateTargets);
+          }
+          scannerRaf = requestAnimationFrame(animateTargets);
+        }
+
+        function startRadar(msg) {
+          if (started) return;
+          started = true;
+          radar.classList.add('active');
+          statusPill.textContent = msg;
+          startCamBtn.style.display = 'none';
+          radarBtn.style.display = 'none';
+          spawnTargets();
+        }
+
+        startCamBtn.addEventListener('click', async () => {
+          if (started) return;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            startRadar('Радар активен!');
+            return;
+          }
+          try {
+            statusPill.textContent = 'Запуск камеры...';
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' } },
+              audio: false
+            });
+            activeStream = stream;
+            video.srcObject = stream;
+            await video.play();
+            started = true;
+            statusPill.textContent = 'Лови только демонов!';
+            startCamBtn.style.display = 'none';
+            radarBtn.style.display = 'none';
+            spawnTargets();
+          } catch (e) {
+            startRadar('Включён радар (без камеры)');
+          }
+        });
+
+        radarBtn.addEventListener('click', () => startRadar('Радар активен!'));
+      }
+
+      // --- Этап 5: Струны виолончели на слух ---
+      function renderCelloStage() {
+        const container = document.getElementById('stageContainer');
+        const baseNotes = [
+          { rank: 0, freq: 130.81 }, // До
+          { rank: 1, freq: 196.00 }, // Соль
+          { rank: 2, freq: 293.66 }, // Ре
+          { rank: 3, freq: 440.00 }  // Ля
+        ];
+        // Случайно перемешиваем порядок струн на экране
+        const shuffled = baseNotes.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        let examMode = false;
+        let progressIdx = 0;
+
+        container.innerHTML = `
+          <div class="badge">🎻 Этап 5 • Испытание слуха</div>
+          <h2>Настройка виолончели на слух</h2>
+          <p>Демоны перепутали все колки! Названия нот стёрлись. Сначала <b>послушай</b> все 4 струны, а потом нажми «Сдать экзамен» и сыграй их по порядку — <b>от самой низкой к самой высокой</b>.</p>
+          <div class="cello-board">
+            <div class="strings-grid">
+              ${shuffled.map((s, idx) => `
+                <div class="string-col" data-rank="${s.rank}" data-freq="${s.freq}">
+                  <span class="string-label">№${idx + 1}</span>
+                  <div class="string-wire" style="--w:3.5px"></div>
+                  <span class="string-sub">Струна</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="feedback" id="celloFeedback">Режим прослушивания: нажимай на струны и запоминай высоту звука</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn btn-gold" id="toggleExamBtn">🎯 Сдать экзамен (нажать по порядку)</button>
+            <button type="button" class="btn btn-ghost" id="hintBtn">💡 Подсказка от Миры</button>
+          </div>
+          <div class="hint-box" id="hintBox">Сначала послушай все четыре струны. Самая низкая гудит глубже и ниже всех, а самая высокая звучит тоньше и звонче всех!</div>
+        `;
+        attachHintHandler('hintBtn', 'hintBox');
+
+        const cols = container.querySelectorAll('.string-col');
+        const fb = document.getElementById('celloFeedback');
+        const toggleBtn = document.getElementById('toggleExamBtn');
+
+        toggleBtn.addEventListener('click', () => {
+          examMode = !examMode;
+          progressIdx = 0;
+          cols.forEach(c => c.classList.remove('done'));
+          if (examMode) {
+            toggleBtn.textContent = '🎧 Вернуться к прослушиванию';
+            toggleBtn.className = 'btn btn-cyan';
+            fb.className = 'feedback ok';
+            fb.textContent = 'Экзамен! Нажимай струны от самой низкой к самой высокой (0 из 4)';
+          } else {
+            toggleBtn.textContent = '🎯 Сдать экзамен (нажать по порядку)';
+            toggleBtn.className = 'btn btn-gold';
+            fb.className = 'feedback';
+            fb.textContent = 'Режим прослушивания: слушай и сравнивай звуки';
+          }
+        });
+
+        cols.forEach(col => {
+          col.addEventListener('click', () => {
+            const rank = Number(col.getAttribute('data-rank'));
+            const freq = Number(col.getAttribute('data-freq'));
+            playNote(freq, 0.9);
+            col.classList.remove('vibrating');
+            void col.offsetWidth;
+            col.classList.add('vibrating');
+
+            if (!examMode) return;
+
+            if (rank === progressIdx) {
+              col.classList.add('done');
+              progressIdx += 1;
+              fb.className = 'feedback ok';
+              fb.textContent = 'Верно! Сыграно струн: ' + progressIdx + ' из 4';
+              if (progressIdx === 4) {
+                fb.textContent = 'Безупречный слух, виолончелистка!';
+                setTimeout(() => goToStep(6), 800);
+              }
+            } else {
+              progressIdx = 0;
+              cols.forEach(c => c.classList.remove('done'));
+              fb.className = 'feedback err';
+              fb.textContent = 'Ошибка в высоте звука! Попробуй снова с самой низкой или послушай ещё раз.';
+            }
+          });
+        });
+      }
+
+      // --- Этап 7: Охота за 3 цветами ---
+      function rgbToHsv(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const d = max - min;
+        let h = 0;
+        if (d !== 0) {
+          if (max === r) h = ((g - b) / d) % 6;
+          else if (max === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h *= 60;
+          if (h < 0) h += 360;
+        }
+        return { h, s: max === 0 ? 0 : d / max, v: max };
+      }
+
+      function renderThreeColorsStage() {
+        const targets = [
+          {
+            name: 'Синий или голубой',
+            desc: 'Стихия бассейна',
+            check: ({ h, s, v }) => h >= 180 && h <= 255 && s >= 0.20 && v >= 0.16
+          },
+          {
+            name: 'Оранжевый или красный',
+            desc: 'Цвет баскетбольного мяча',
+            check: ({ h, s, v }) => (h <= 38 || h >= 338) && s >= 0.30 && v >= 0.22
+          },
+          {
+            name: 'Зелёный',
+            desc: 'Луг для лошадей',
+            check: ({ h, s, v }) => h >= 75 && h <= 165 && s >= 0.20 && v >= 0.16
+          }
+        ];
+
+        let targetIdx = 0;
+        let charge = 0;
+
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">🎨 Этап 8 • Охота за 3 цветами</div>
+          <h2>Собери 3 стихии по квартире</h2>
+          <p id="colorTaskText"></p>
+          <div class="cam-wrap">
+            <video id="colorVideo" autoplay playsinline muted></video>
+            <div class="reticle" id="reticle"></div>
+            <div class="cam-hud">
+              <span class="hud-pill" id="colorStatus">Включи камеру</span>
+              <span class="hud-pill" id="colorStepPill">Цвет 1 / 3</span>
+            </div>
+            <div class="color-meter-wrap">
+              <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:#d7f9ff;">
+                <span id="meterLabel">Ищем цвет...</span>
+                <span id="colorPct">0%</span>
+              </div>
+              <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+            </div>
+          </div>
+          <canvas id="sampleCanvas" width="64" height="64" style="display:none;"></canvas>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn btn-cyan" id="startColorCamBtn">📷 Включить детектор цветов</button>
+            <button type="button" class="btn btn-ghost" id="manualColorBtn">✅ Нашла этот цвет! (засчитать вручную)</button>
+          </div>
+        `;
+
+        const taskText = document.getElementById('colorTaskText');
+        const video = document.getElementById('colorVideo');
+        const reticle = document.getElementById('reticle');
+        const statusEl = document.getElementById('colorStatus');
+        const stepPill = document.getElementById('colorStepPill');
+        const meterLabel = document.getElementById('meterLabel');
+        const pctEl = document.getElementById('colorPct');
+        const meterFill = document.getElementById('meterFill');
+        const startBtn = document.getElementById('startColorCamBtn');
+        const manualBtn = document.getElementById('manualColorBtn');
+        const canvas = document.getElementById('sampleCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        function updateTargetUi() {
+          const t = targets[targetIdx];
+          taskText.innerHTML = `Найди в квартире предмет цвета: <b>${t.name}</b> (${t.desc}) и наведи на него круглый прицел.`;
+          stepPill.textContent = `Цвет ${targetIdx + 1} / 3`;
+          meterLabel.textContent = t.name;
+          charge = 0;
+          pctEl.textContent = '0%';
+          meterFill.style.width = '0%';
+          reticle.classList.remove('match');
+        }
+
+        function advanceColor() {
+          playNote(440 + targetIdx * 110, 0.4);
+          if (targetIdx < targets.length - 1) {
+            targetIdx++;
+            updateTargetUi();
+          } else {
+            statusEl.textContent = 'Все 3 цвета собраны!';
+            setTimeout(() => goToStep(9), 650);
+          }
+        }
+
+        updateTargetUi();
+        manualBtn.addEventListener('click', advanceColor);
+
+        startBtn.addEventListener('click', async () => {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            statusEl.textContent = 'Камера недоступна — нажми кнопку ниже';
+            return;
+          }
+          try {
+            statusEl.textContent = 'Запуск камеры...';
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' } },
+              audio: false
+            });
+            activeStream = stream;
+            video.srcObject = stream;
+            await video.play();
+            startBtn.style.display = 'none';
+            statusEl.textContent = 'Наведи прицел на нужный цвет';
+
+            colorTimer = setInterval(() => {
+              if (state.step !== 8 || video.readyState < 2) return;
+              const vw = video.videoWidth || 320;
+              const vh = video.videoHeight || 240;
+              const size = Math.min(vw, vh) * 0.25;
+              ctx.drawImage(video, (vw - size) / 2, (vh - size) / 2, size, size, 0, 0, 64, 64);
+              const data = ctx.getImageData(0, 0, 64, 64).data;
+
+              const currentTarget = targets[targetIdx];
+              let matches = 0;
+              const total = 64 * 64;
+              for (let i = 0; i < data.length; i += 4) {
+                if (currentTarget.check(rgbToHsv(data[i], data[i + 1], data[i + 2]))) {
+                  matches++;
+                }
+              }
+
+              if (matches / total >= 0.32) {
+                reticle.classList.add('match');
+                charge = Math.min(100, charge + 10);
+                statusEl.textContent = 'Поймано! Удерживай...';
+              } else {
+                reticle.classList.remove('match');
+                charge = Math.max(0, charge - 4);
+                statusEl.textContent = 'Ищи: ' + currentTarget.name.toLowerCase();
+              }
+
+              pctEl.textContent = charge + '%';
+              meterFill.style.width = charge + '%';
+
+              if (charge >= 100) {
+                advanceColor();
+              }
+            }, 140);
+          } catch (e) {
+            statusEl.textContent = 'Нет доступа к камере — используй кнопку ниже';
+          }
+        });
+      }
+
+      // --- Этап 11: Датчик темноты (спрятаться в квартире) ---
+      function renderDarknessStage() {
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">🌑 Этап 11 • Прятки по квартире</div>
+          <h2>Спрячься в темноте!</h2>
+          <p>Тревога! Патруль <i>Саджа Бойз</i> пролетает над квартирой и ищет свет! <b>Быстро беги в тёмное место</b> (в ванную без света, в кладовку или залезь под одеяло), чтобы датчик темноты на камере зарядился до 100%!</p>
+          <div class="cam-wrap">
+            <video id="darkVideo" autoplay playsinline muted></video>
+            <div class="cam-hud">
+              <span class="hud-pill" id="darkStatus">Включи датчик темноты</span>
+              <span class="hud-pill" id="darkPct">0%</span>
+            </div>
+            <div class="color-meter-wrap">
+              <div style="font-size:13px; font-weight:700; color:#d7f9ff;" id="darkLabel">Уровень маскировки в темноте</div>
+              <div class="meter-bar"><div class="meter-fill" id="darkFill"></div></div>
+            </div>
+          </div>
+          <canvas id="darkCanvas" width="32" height="32" style="display:none;"></canvas>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn btn-cyan" id="startDarkBtn">📷 Включить датчик темноты</button>
+            <button type="button" class="btn btn-ghost" id="manualDarkBtn">✅ Я спряталась в темноте! (засчитать вручную)</button>
+          </div>
+        `;
+
+        const video = document.getElementById('darkVideo');
+        const statusEl = document.getElementById('darkStatus');
+        const pctEl = document.getElementById('darkPct');
+        const fillEl = document.getElementById('darkFill');
+        const startBtn = document.getElementById('startDarkBtn');
+        const manualBtn = document.getElementById('manualDarkBtn');
+        const canvas = document.getElementById('darkCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        let charge = 0;
+
+        manualBtn.addEventListener('click', () => goToStep(12));
+
+        startBtn.addEventListener('click', async () => {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            statusEl.textContent = 'Камера недоступна — нажми кнопку ниже';
+            return;
+          }
+          try {
+            statusEl.textContent = 'Запуск камеры...';
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' } },
+              audio: false
+            });
+            activeStream = stream;
+            video.srcObject = stream;
+            await video.play();
+            startBtn.style.display = 'none';
+            statusEl.textContent = 'Ищи тёмное место!';
+
+            darkTimer = setInterval(() => {
+              if (state.step !== 11 || video.readyState < 2) return;
+              ctx.drawImage(video, 0, 0, 32, 32);
+              const data = ctx.getImageData(0, 0, 32, 32).data;
+              let lumaSum = 0;
+              const total = 32 * 32;
+              for (let i = 0; i < data.length; i += 4) {
+                lumaSum += (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+              }
+              const avgLuma = lumaSum / total;
+              if (avgLuma < 0.16) {
+                charge = Math.min(100, charge + 10);
+                statusEl.textContent = 'Отлично, темно! Держись...';
+              } else {
+                charge = Math.max(0, charge - 4);
+                statusEl.textContent = 'Слишком светло! Прячься глубже!';
+              }
+              pctEl.textContent = charge + '%';
+              fillEl.style.width = charge + '%';
+
+              if (charge >= 100) {
+                statusEl.textContent = 'Патруль пролетел мимо!';
+                playNote(523.25, 0.5);
+                clearInterval(darkTimer);
+                darkTimer = null;
+                setTimeout(() => goToStep(12), 700);
+              }
+            }, 140);
+          } catch (e) {
+            statusEl.textContent = 'Нет доступа к камере — используй кнопку ниже';
+          }
+        });
+      }
+
+      // --- Этап 12: Повтори мелодию Ханмуна (6 нот, 4->5->6) ---
+      function renderMelodyStage() {
+        const pads = [
+          { id: 0, name: 'До', freq: 261.63, bg: 'linear-gradient(135deg, #ff2e93, #b5179e)' },
+          { id: 1, name: 'Ре', freq: 293.66, bg: 'linear-gradient(135deg, #7209b7, #480ca8)' },
+          { id: 2, name: 'Ми', freq: 329.63, bg: 'linear-gradient(135deg, #00b4d8, #0077b6)' },
+          { id: 3, name: 'Фа', freq: 349.23, bg: 'linear-gradient(135deg, #2ee59d, #008b5e)' },
+          { id: 4, name: 'Соль', freq: 392.00, bg: 'linear-gradient(135deg, #ffb703, #fb8500)' },
+          { id: 5, name: 'Ля', freq: 440.00, bg: 'linear-gradient(135deg, #ff595e, #c9184a)' }
+        ];
+        const rounds = [
+          { len: 4, stepMs: 540 },
+          { len: 5, stepMs: 490 },
+          { len: 6, stepMs: 420 }
+        ];
+        let roundIdx = 0;
+        let sequence = [];
+        let userStep = 0;
+        let isPlayingSeq = false;
+
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">🎵 Этап 12 • Музыкальная память</div>
+          <h2>Повтори мелодию Ханмуна</h2>
+          <p>Запомни, в каком порядке загораются и звучат <b>6 нот</b>, и повтори! Всего <b>3 раунда</b> (4, 5 и 6 нот в ускоренном темпе).</p>
+          <div class="feedback ok" id="melodyRoundInfo">Раунд 1 из 3 (4 ноты)</div>
+          <div class="melody-grid" id="melodyGrid">
+            ${pads.map(p => `<button type="button" class="melody-pad" data-id="${p.id}" style="background:${p.bg};">${p.name}</button>`).join('')}
+          </div>
+          <div class="feedback" id="melodyFeedback">Нажми «Слушать мелодию», чтобы начать!</div>
+          <button type="button" class="btn btn-cyan" id="playSeqBtn">🔊 Слушать мелодию</button>
+        `;
+
+        const padEls = container.querySelectorAll('.melody-pad');
+        const roundInfo = document.getElementById('melodyRoundInfo');
+        const fb = document.getElementById('melodyFeedback');
+        const playBtn = document.getElementById('playSeqBtn');
+
+        function generateSeq(len) {
+          const arr = [];
+          for (let i = 0; i < len; i++) arr.push(Math.floor(Math.random() * pads.length));
+          return arr;
+        }
+
+        function flashPad(id) {
+          const el = padEls[id];
+          if (!el) return;
+          el.classList.add('lit');
+          playNote(pads[id].freq, 0.38, 'triangle');
+          const t = setTimeout(() => el.classList.remove('lit'), 310);
+          melodyTimers.push(t);
+        }
+
+        function playCurrentSequence() {
+          if (isPlayingSeq) return;
+          isPlayingSeq = true;
+          userStep = 0;
+          const stepMs = rounds[roundIdx].stepMs;
+          fb.className = 'feedback';
+          fb.textContent = 'Слушай и запоминай...';
+          melodyTimers.forEach(t => clearTimeout(t));
+          melodyTimers = [];
+
+          sequence.forEach((padId, idx) => {
+            const t = setTimeout(() => {
+              flashPad(padId);
+              if (idx === sequence.length - 1) {
+                const tEnd = setTimeout(() => {
+                  isPlayingSeq = false;
+                  fb.className = 'feedback ok';
+                  fb.textContent = 'Твоя очередь! Повтори ' + sequence.length + ' нот.';
+                }, 380);
+                melodyTimers.push(tEnd);
+              }
+            }, idx * stepMs + 200);
+            melodyTimers.push(t);
+          });
+        }
+
+        function startRound() {
+          const len = rounds[roundIdx].len;
+          roundInfo.textContent = `Раунд ${roundIdx + 1} из 3 (${len} нот)`;
+          sequence = generateSeq(len);
+          playCurrentSequence();
+        }
+
+        playBtn.addEventListener('click', () => {
+          if (!sequence.length) startRound();
+          else playCurrentSequence();
+        });
+
+        padEls.forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (isPlayingSeq || !sequence.length) return;
+            const id = Number(btn.getAttribute('data-id'));
+            flashPad(id);
+
+            if (id === sequence[userStep]) {
+              userStep++;
+              if (userStep === sequence.length) {
+                if (roundIdx < rounds.length - 1) {
+                  roundIdx++;
+                  fb.className = 'feedback ok';
+                  fb.textContent = 'Точно! Переходим к следующему раунду...';
+                  isPlayingSeq = true;
+                  const t = setTimeout(() => {
+                    isPlayingSeq = false;
+                    startRound();
+                  }, 900);
+                  melodyTimers.push(t);
+                } else {
+                  fb.className = 'feedback ok';
+                  fb.textContent = 'Идеальный слух! Мелодия восстановлена!';
+                  setTimeout(() => goToStep(13), 800);
+                }
+              }
+            } else {
+              fb.className = 'feedback err';
+              fb.textContent = 'Не та нота! Слушай раунд ещё раз...';
+              isPlayingSeq = true;
+              const t = setTimeout(() => {
+                isPlayingSeq = false;
+                playCurrentSequence();
+              }, 900);
+              melodyTimers.push(t);
+            }
+          });
+        });
+      }
+
+      // --- Этап 12: Зарядка голосом ---
+      function renderVoiceStage() {
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">🎤 Этап 15 • Голос охотницы</div>
+          <h2>Пробей звуковой барьер!</h2>
+          <p>Чтобы разрушить щит Саджа Бойз, включи микрофон и громко крикни <b>«Хантрикс!»</b> (или спой длинную ноту), пока заряд не достигнет 100%!</p>
+          <div class="voice-box">
+            <div style="font-size:15px; font-weight:700; color:var(--gold);" id="voiceStatus">Нажми «Включить микрофон»</div>
+            <div class="meter-bar" style="height:18px; margin-top:12px;">
+              <div class="meter-fill" id="voiceFill"></div>
+            </div>
+            <div style="margin-top:8px; font-size:18px; font-weight:900; color:var(--cyan);" id="voicePct">0%</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn" id="startMicBtn">🎙️ Включить микрофон</button>
+            <button type="button" class="btn btn-ghost" id="tapChargeBtn">⚡ Зарядить нажатиями (если тихо / без микрофона)</button>
+          </div>
+        `;
+
+        const statusEl = document.getElementById('voiceStatus');
+        const fillEl = document.getElementById('voiceFill');
+        const pctEl = document.getElementById('voicePct');
+        const micBtn = document.getElementById('startMicBtn');
+        const tapBtn = document.getElementById('tapChargeBtn');
+
+        let charge = 0;
+
+        function addCharge(amount) {
+          charge = Math.min(100, charge + amount);
+          fillEl.style.width = charge + '%';
+          pctEl.textContent = Math.round(charge) + '%';
+          if (charge >= 100) {
+            statusEl.textContent = 'Щит пробит мощью голоса!';
+            playNote(587.33, 0.5);
+            stopMedia();
+            setTimeout(() => goToStep(16), 650);
+          }
+        }
+
+        tapBtn.addEventListener('click', () => {
+          playNote(300 + charge * 3, 0.15, 'triangle');
+          addCharge(12);
+        });
+
+        micBtn.addEventListener('click', async () => {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            statusEl.textContent = 'Микрофон недоступен — жми кнопку ниже!';
+            return;
+          }
+          try {
+            statusEl.textContent = 'Слушаю! Кричи громче: «Хантрикс!»';
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            micStream = stream;
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+            const src = audioCtx.createMediaStreamSource(stream);
+            const analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(analyser);
+            const buf = new Uint8Array(analyser.frequencyBinCount);
+            micBtn.style.display = 'none';
+
+            function loop() {
+              if (state.step !== 15 || charge >= 100) return;
+              analyser.getByteTimeDomainData(buf);
+              let sum = 0;
+              for (let i = 0; i < buf.length; i++) {
+                const v = (buf[i] - 128) / 128;
+                sum += v * v;
+              }
+              const rms = Math.sqrt(sum / buf.length);
+              if (rms > 0.045) {
+                addCharge(rms * 14);
+              }
+              micRaf = requestAnimationFrame(loop);
+            }
+            loop();
+          } catch (e) {
+            statusEl.textContent = 'Нет доступа к микрофону — заряжай кнопкой ниже!';
+          }
+        });
+      }
+
+      // --- Этап 16: Экзамен по сольфеджио (3 вопроса подряд) ---
+      function renderSolfeggioStage() {
+        const questions = [
+          {
+            q: 'Сколько ступеней охватывает музыкальный интервал <b>квинта</b> (на него настроены соседние струны виолончели)?',
+            opts: ['3 ступени', '4 ступени', '5 ступеней', '6 ступеней'],
+            correct: 2,
+            hint: 'Посчитай по порядку от До до Соль: До, Ре, Ми, Фа, Соль!'
+          },
+          {
+            q: 'Какой знак в нотах <b>отменяет</b> действие диеза или бемоля и возвращает ноте её обычное звучание?',
+            opts: ['Фермата', 'Бекар', 'Лига', 'Реприза'],
+            correct: 1,
+            hint: 'Диез повышает, бемоль понижает, а этот знак похож на маленькую перечёркнутую клеточку!'
+          },
+          {
+            q: 'Сколько <b>восьмых</b> нот помещается в одной <b>половинной с точкой</b>?',
+            opts: ['3 восьмых', '4 восьмых', '6 восьмых', '8 восьмых'],
+            correct: 2,
+            hint: 'В обычной половинной — 4 восьмых, а точка прибавляет ещё половину её длительности (ещё 2 восьмых).'
+          }
+        ];
+        let qIdx = 0;
+
+        function showQuestion() {
+          const item = questions[qIdx];
+          const container = document.getElementById('stageContainer');
+          container.innerHTML = `
+            <div class="badge">🎼 Этап 16 • Экзамен по сольфеджио (${qIdx + 1} из 3)</div>
+            <h2>Испытание от Руми</h2>
+            <p>${item.q}</p>
+            <div class="options" id="solfOptions">
+              ${item.opts.map((o, idx) => `<button type="button" class="option-btn" data-idx="${idx}">${escapeHtml(o)}</button>`).join('')}
+            </div>
+            <div class="feedback" id="solfFeedback"></div>
+            <button type="button" class="btn btn-ghost" id="hintBtn">💡 Подсказка от Руми</button>
+            <div class="hint-box" id="hintBox">${item.hint}</div>
+          `;
+          attachHintHandler('hintBtn', 'hintBox');
+
+          const btns = container.querySelectorAll('.option-btn');
+          const fb = document.getElementById('solfFeedback');
+          btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.getAttribute('data-idx'));
+              if (idx === item.correct) {
+                btn.classList.add('correct');
+                btns.forEach(b => b.disabled = true);
+                playNote(440 + qIdx * 60, 0.35);
+                if (qIdx < questions.length - 1) {
+                  fb.className = 'feedback ok';
+                  fb.textContent = 'Верно! Следующий вопрос экзамена...';
+                  qIdx++;
+                  setTimeout(showQuestion, 700);
+                } else {
+                  fb.className = 'feedback ok';
+                  fb.textContent = 'Экзамен по сольфеджио сдан на 5+!';
+                  setTimeout(() => goToStep(17), 800);
+                }
+              } else {
+                btn.classList.add('wrong');
+                fb.className = 'feedback err';
+                fb.textContent = 'Не совсем так! Подумай как настоящий музыкант.';
+                setTimeout(() => btn.classList.remove('wrong'), 450);
+              }
+            });
+          });
+        }
+        showQuestion();
+      }
+
+      // --- Этап 20: Фото-миссия ---
+      function renderPhotoStage() {
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">🐴 Этап 20 • Фото-миссия</div>
+          <h2>Талисман для досье</h2>
+          <p>Найди в квартире <b>лошадку</b> (игрушку, рисунок) ИЛИ любой предмет на букву <b>В</b> (как Виолончель) и сфотографируй для секретного досье охотницы!</p>
+          <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;" />
+          <div class="photo-frame ${state.photoDataUrl ? 'show' : ''}" id="photoFrame">
+            <img id="photoPreview" src="${state.photoDataUrl || ''}" alt="Фото-досье" />
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+            <button type="button" class="btn btn-cyan" id="takePhotoBtn">📸 Сделать фото</button>
+            <button type="button" class="btn btn-gold" id="continuePhotoBtn" style="display:${state.photoDataUrl ? 'inline-flex' : 'none'};">⚡ Продолжить дальше</button>
+            <button type="button" class="btn btn-ghost" id="skipPhotoBtn">Пропустить без фото →</button>
+          </div>
+        `;
+
+        const input = document.getElementById('photoInput');
+        const takeBtn = document.getElementById('takePhotoBtn');
+        const contBtn = document.getElementById('continuePhotoBtn');
+        const skipBtn = document.getElementById('skipPhotoBtn');
+        const frame = document.getElementById('photoFrame');
+        const preview = document.getElementById('photoPreview');
+
+        takeBtn.addEventListener('click', () => input.click());
+        contBtn.addEventListener('click', () => goToStep(21));
+        skipBtn.addEventListener('click', () => goToStep(21));
+
+        input.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const maxW = 600;
+              const scale = img.width > maxW ? maxW / img.width : 1;
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.width * scale);
+              c.height = Math.round(img.height * scale);
+              const ctx = c.getContext('2d');
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+              const compressed = c.toDataURL('image/jpeg', 0.78);
+              state.photoDataUrl = compressed;
+              try { localStorage.setItem(STORAGE_PHOTO_KEY, compressed); } catch (err) {}
+              preview.src = compressed;
+              frame.classList.add('show');
+              contBtn.style.display = 'inline-flex';
+              takeBtn.textContent = '📸 Переснять фото';
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // --- Этап 21: Сотри туман + закономерность ---
+      function renderScratchStage() {
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">🌫️ Этап 21 • Демонический туман</div>
+          <h2>Сотри туман и взломай сейф</h2>
+          <p>Королевский сейф затянут туманом! <b>Сотри туман пальцем</b> по экрану, найди правило в ряду чисел и впиши, какое число должно стоять вместо знака вопроса.</p>
+          <div class="scratch-wrap" id="scratchWrap">
+            <div class="scratch-secret">3, 6, 10, 15, ?</div>
+            <canvas id="fogCanvas"></canvas>
+          </div>
+          <input type="number" inputmode="numeric" id="ansInput" placeholder="Какое следующее число?" />
+          <div class="feedback" id="ansFeedback"></div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button type="button" class="btn" id="submitAnsBtn">⚡ Взломать сейф</button>
+            <button type="button" class="btn btn-ghost" id="hintBtn">💡 Подсказка от Зои</button>
+          </div>
+          <div class="hint-box" id="hintBox">Посмотри, на сколько увеличивается каждое следующее число: +3, +4, +5... Значит дальше нужно прибавить <b>+6</b>!</div>
+        `;
+        attachHintHandler('hintBtn', 'hintBox');
+
+        const wrap = document.getElementById('scratchWrap');
+        const canvas = document.getElementById('fogCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function initFog() {
+          canvas.width = wrap.clientWidth || 300;
+          canvas.height = wrap.clientHeight || 150;
+          const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          grad.addColorStop(0, '#4a2c7a');
+          grad.addColorStop(1, '#261447');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#e0d6ff';
+          ctx.font = 'bold 17px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('✨ ПОТРИ ПАЛЬЦЕМ ЗДЕСЬ ✨', canvas.width / 2, canvas.height / 2 + 6);
+        }
+        initFog();
+
+        let drawing = false;
+        function scratchAt(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const x = (clientX - rect.left) * (canvas.width / rect.width);
+          const y = (clientY - rect.top) * (canvas.height / rect.height);
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(x, y, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        canvas.addEventListener('mousedown', (e) => { drawing = true; scratchAt(e.clientX, e.clientY); });
+        window.addEventListener('mouseup', () => { drawing = false; });
+        canvas.addEventListener('mousemove', (e) => { if (drawing) scratchAt(e.clientX, e.clientY); });
+
+        canvas.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          if (e.touches[0]) scratchAt(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => {
+          e.preventDefault();
+          if (e.touches[0]) scratchAt(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+
+        const input = document.getElementById('ansInput');
+        const btn = document.getElementById('submitAnsBtn');
+        const fb = document.getElementById('ansFeedback');
+        btn.addEventListener('click', () => {
+          if (checkTextAnswer(input.value, '21, двадцать один')) {
+            fb.className = 'feedback ok';
+            fb.textContent = 'Сейф взломан!';
+            btn.disabled = true;
+            setTimeout(() => goToStep(22), 750);
+          } else {
+            fb.className = 'feedback err';
+            fb.textContent = 'Не подходит! Посчитай разницу между соседними числами.';
+          }
+        });
+      }
+
+      // --- Этап 22: Пазл 3x3 ---
+      function renderPuzzleStage() {
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">🧩 Этап 22 • Сборка печати</div>
+          <h2>Собери разбитую печать 3×3</h2>
+          <p>Демоны разбили главную эмблему юбилея на 9 кусочков! Нажимай на два кусочка по очереди, чтобы <b>поменять их местами</b> и собрать картинку «10 ЛЕТ».</p>
+          <div class="puzzle-grid" id="puzzleGrid"></div>
+          <div class="feedback" id="puzzleFeedback">Выбери первый кусочек для обмена</div>
+        `;
+
+        const grid = document.getElementById('puzzleGrid');
+        const fb = document.getElementById('puzzleFeedback');
+
+        // Перемешиваем так, чтобы не было уже решено
+        let order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        do {
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+        } while (order.every((v, i) => v === i));
+
+        let selectedPos = null;
+
+        function tileSvg(tileId) {
+          const col = tileId % 3;
+          const row = Math.floor(tileId / 3);
+          const vx = col * 100;
+          const vy = row * 100;
+          return `
+            <svg viewBox="${vx} ${vy} 100 100">
+              <defs>
+                <linearGradient id="pg${tileId}" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#3c096c"/>
+                  <stop offset="50%" stop-color="#7b2cbf"/>
+                  <stop offset="100%" stop-color="#ff2e93"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="300" height="300" fill="url(#pg${tileId})"/>
+              <circle cx="150" cy="150" r="126" fill="none" stroke="#00e5ff" stroke-width="10"/>
+              <circle cx="150" cy="150" r="102" fill="rgba(11,7,24,0.45)" stroke="#ffd166" stroke-width="5" stroke-dasharray="14 8"/>
+              <polygon points="150,24 166,56 200,56 172,76 182,108 150,88 118,108 128,76 100,56 134,56" fill="#ffd166" opacity="0.88"/>
+              <text x="150" y="178" text-anchor="middle" font-size="88" font-weight="900" fill="#ffffff" font-family="sans-serif">10</text>
+              <text x="150" y="232" text-anchor="middle" font-size="34" font-weight="900" fill="#ffd166" font-family="sans-serif">ЛЕТ!</text>
+              <circle cx="48" cy="48" r="16" fill="#00e5ff" opacity="0.85"/>
+              <circle cx="252" cy="48" r="16" fill="#ff2e93" opacity="0.85"/>
+              <circle cx="48" cy="252" r="16" fill="#2ee59d" opacity="0.85"/>
+              <circle cx="252" cy="252" r="16" fill="#ffd166" opacity="0.85"/>
+            </svg>
+          `;
+        }
+
+        function drawPuzzle() {
+          grid.innerHTML = '';
+          let correctCount = 0;
+          order.forEach((tileId, pos) => {
+            const tile = document.createElement('div');
+            const isCorrect = tileId === pos;
+            if (isCorrect) correctCount++;
+            tile.className = 'puzzle-tile' + (selectedPos === pos ? ' selected' : '') + (isCorrect ? ' correct-pos' : '');
+            tile.innerHTML = tileSvg(tileId);
+            tile.addEventListener('click', () => {
+              if (selectedPos === null) {
+                selectedPos = pos;
+                fb.className = 'feedback';
+                fb.textContent = 'Теперь выбери второй кусочек для обмена';
+                drawPuzzle();
+              } else if (selectedPos === pos) {
+                selectedPos = null;
+                drawPuzzle();
+              } else {
+                [order[selectedPos], order[pos]] = [order[pos], order[selectedPos]];
+                selectedPos = null;
+                playNote(392, 0.2, 'triangle');
+                drawPuzzle();
+              }
+            });
+            grid.appendChild(tile);
+          });
+
+          if (correctCount === 9) {
+            fb.className = 'feedback ok';
+            fb.textContent = 'Печать собрана! Остался последний шаг!';
+            playNote(523.25, 0.6);
+            setTimeout(() => goToStep(23), 850);
+          } else {
+            fb.textContent = `На своём месте: ${correctCount} из 9 (подсвечены золотой рамкой)`;
+          }
+        }
+
+        drawPuzzle();
+      }
+
+      // --- Этап 23: Двойная семейная печать ---
+      function renderFamilyFinaleStage() {
+        let subStep = 1;
+        function showSub() {
+          if (subStep === 1) {
+            renderInputStage({
+              badge: '🏡 Этап 23 • Ключ 1 из 2',
+              title: 'Семейная печать №1',
+              question: escapeHtml(config.q9),
+              placeholder: 'Введи ответ...',
+              answers: config.a9,
+              hero: 'Руми',
+              hint: escapeHtml(config.h9),
+              successMsg: 'Первый ключ принят! Открываю второй...',
+              onSuccess: () => {
+                subStep = 2;
+                showSub();
+              }
+            });
+          } else {
+            renderInputStage({
+              badge: '💖 Этап 23 • Ключ 2 из 2',
+              title: 'Последняя семейная печать',
+              question: escapeHtml(config.q10),
+              placeholder: 'Введи ответ...',
+              answers: config.a10,
+              hero: 'Хантрикс',
+              hint: escapeHtml(config.h10),
+              successMsg: 'Все 23 печати сняты! Открываю тайник...',
+              onSuccess: () => goToStep(24)
+            });
+          }
+        }
+        showSub();
+      }
+
+      // --- Финал (24) ---
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#ff2e93', '#00e5ff', '#ffd166', '#2ee59d', '#9d4edd'];
+        const pieces = Array.from({ length: 90 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          w: 6 + Math.random() * 6,
+          h: 8 + Math.random() * 8,
+          vy: 2.2 + Math.random() * 3.2,
+          vx: (Math.random() - 0.5) * 1.8,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.14,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        let frames = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y > canvas.height + 20) {
+              p.y = -20;
+              p.x = Math.random() * canvas.width;
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          frames++;
+          if (frames < 380 && state.step === 24) {
+            requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function renderFinale() {
+        const container = document.getElementById('stageContainer');
+        container.innerHTML = `
+          <div class="badge">🏆 МИССИЯ ВЫПОЛНЕНА • 23/23</div>
+          <h1>Поздравляем, Лизочек! С 10-летием!</h1>
+          <p>Все 23 печати разрушены, а барьер <b>Ханмун</b> сияет ярче прежнего! Отныне ты — <b>Легендарная Охотница Хантрикс</b>.</p>
+          ${state.photoDataUrl ? `
+            <div class="photo-frame show">
+              <div style="font-size:12px; font-weight:700; color:#ffd6eb; margin-bottom:6px; text-align:center;">🪪 СЕКРЕТНОЕ ДОСЬЕ ОХОТНИЦЫ</div>
+              <img src="${state.photoDataUrl}" alt="Талисман Лизочка" />
+            </div>
+          ` : ''}
+          <div class="treasure-box">
+            <div style="font-size:13px; font-weight:800; letter-spacing:0.06em; color:var(--gold);">🔓 ТАЙНИК ОТКРЫТ!</div>
+            <div class="treasure-place">${escapeHtml(config.treasure)}</div>
+          </div>
+          <p class="muted" style="text-align:center;">Желаем яркой музыки, точных бросков, быстрых побед и самых волшебных приключений в твои 10 лет!</p>
+        `;
+        launchConfetti();
+      }
+
+      // --- Главный маршрутизатор ---
+      function render() {
+        renderSeals();
+        switch (state.step) {
+          case 0:
+            renderWelcome();
+            break;
+          case 1:
+            renderQuizStage({
+              badge: '🎤 Этап 1 • Мир Хантрикс',
+              title: 'Сигнал Хантрикс',
+              question: 'Как называется магическая завеса, которая защищает мир людей от демонов и питается песнями охотниц?',
+              options: ['Ханмун', 'Саджа-щит', 'Гви-барьер', 'Неон-волна'],
+              correctIdx: 0,
+              hero: 'Зои',
+              hint: 'Это слово начинается на букву <b>Х</b> и звучит очень музыкально!'
+            });
+            break;
+          case 2:
+            renderDemonScanner();
+            break;
+          case 3:
+            renderInputStage({
+              badge: '🎼 Этап 3 • Ребус №1 (Басовый ключ)',
+              title: 'Виолончельный ребус',
+              question: 'Внимательно посмотри на ключ на нотном стане! Прочитай две ноты и вставь их между буквами, чтобы получилось настоящее слово.',
+              extraHtml: `
+                <div class="rebus-box">
+                  <span class="rebus-token">ПО</span>
+                  <span class="rebus-plus">+</span>
+                  <svg viewBox="0 0 185 100" width="185" height="100" style="background:rgba(11,7,24,0.65); border-radius:14px; border:1px solid rgba(255,255,255,0.16);">
+                    <line x1="12" y1="24" x2="173" y2="24" stroke="#9e95c2" stroke-width="1.5"/>
+                    <line x1="12" y1="36" x2="173" y2="36" stroke="#9e95c2" stroke-width="1.5"/>
+                    <line x1="12" y1="48" x2="173" y2="48" stroke="#9e95c2" stroke-width="1.5"/>
+                    <line x1="12" y1="60" x2="173" y2="60" stroke="#9e95c2" stroke-width="1.5"/>
+                    <line x1="12" y1="72" x2="173" y2="72" stroke="#9e95c2" stroke-width="1.5"/>
+                    <!-- Басовый ключ (ключ Фа на 4-й линейке y=36) -->
+                    <circle cx="26" cy="36" r="4.5" fill="#00e5ff"/>
+                    <path d="M25 36 C25 22, 46 20, 46 38 C46 53, 33 63, 20 69" stroke="#00e5ff" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <circle cx="54" cy="30" r="2.6" fill="#00e5ff"/>
+                    <circle cx="54" cy="42" r="2.6" fill="#00e5ff"/>
+                    <!-- МИ малой октавы (между 3 и 4 линейкой, y=42) -->
+                    <ellipse cx="96" cy="42" rx="8.5" ry="6" transform="rotate(-15 96 42)" fill="#ff2e93"/>
+                    <line x1="88" y1="42" x2="88" y2="76" stroke="#ff2e93" stroke-width="2.4"/>
+                    <!-- ДО малой октавы (между 2 и 3 линейкой, y=54) -->
+                    <ellipse cx="144" cy="54" rx="8.5" ry="6" transform="rotate(-15 144 54)" fill="#ffd166"/>
+                    <line x1="152" y1="54" x2="152" y2="20" stroke="#ffd166" stroke-width="2.4"/>
+                  </svg>
+                  <span class="rebus-plus">+</span>
+                  <span class="rebus-token">Р</span>
+                </div>
+              `,
+              placeholder: 'Какое слово получилось?',
+              answers: 'помидор',
+              hero: 'Руми',
+              hint: 'Внимательно посмотри на ключ — это твой родной <b>басовый ключ</b>! Прочитай две ноты (обе сидят между линейками) и вставь их между <b>ПО</b> и <b>Р</b> — получится вкусный красный овощ!'
+            });
+            break;
+          case 4:
+            renderInputStage({
+              badge: '🪞 Этап 4 • Движение по квартире',
+              title: 'Зеркальный шифр',
+              question: 'Демоны перевернули сообщение! Подойди к <b>настоящему зеркалу</b> в квартире и поднеси к нему экран телефона, чтобы прочитать код.',
+              extraHtml: `
+                <div class="mirror-box">
+                  <div class="mirror-text">Чтобы открыть четвёртую печать,<br>введи секретное число: восемьсот тридцать семь</div>
+                </div>
+              `,
+              numeric: true,
+              placeholder: 'Введи 3 цифры кода...',
+              answers: '837, восемьсот тридцать семь',
+              hero: 'Миры',
+              hint: 'Не пытайся угадать глазами — просто поверни экран к зеркалу, и фраза сразу станет обычной!'
+            });
+            break;
+          case 5:
+            renderCelloStage();
+            break;
+          case 6:
+            renderInputStage({
+              badge: '🏃‍♀️ Этап 6 • Поиск по квартире №1',
+              title: 'Секретная записка в квартире',
+              question: escapeHtml(config.spot1Text),
+              numeric: true,
+              placeholder: 'Введи код с бумажки...',
+              answers: config.spot1Code,
+              hero: 'Зои',
+              hint: 'Загляни в нужное место и найди там бумажку с цифрами от родителей!'
+            });
+            break;
+          case 7:
+            renderQuizStage({
+              badge: '🐎 Этап 7 • Логика скачек',
+              title: 'Кто пришёл вторым?',
+              question: 'В скачках участвовали 4 лошади: <b>Молния</b>, <b>Звезда</b>, <b>Ветер</b> и <b>Гром</b>. Известно, что Молния прибежала раньше Ветра, но позже Звезды. Гром прибежал самым последним. Какая лошадь заняла <b>2-е место</b>?',
+              options: ['Звезда', 'Молния', 'Ветер', 'Гром'],
+              correctIdx: 1,
+              hero: 'Зои',
+              hint: 'Раз Гром 4-й, то тройка лидеров по порядку: сначала Звезда, за ней Молния, потом Ветер.'
+            });
+            break;
+          case 8:
+            renderThreeColorsStage();
+            break;
+          case 9:
+            renderInputStage({
+              badge: '🧩 Этап 9 • Ребус №2',
+              title: 'Талисман всадницы',
+              question: 'Разгадай ребус и узнай, что приносит удачу лошадям и охотницам!',
+              extraHtml: `
+                <div class="rebus-box">
+                  <span class="rebus-token">ПОД</span>
+                  <span class="rebus-plus">+</span>
+                  <div class="rebus-emoji">
+                    <span class="rebus-tag">С = К</span>
+                    <span>🦉</span>
+                  </div>
+                </div>
+              `,
+              placeholder: 'Введи разгаданное слово...',
+              answers: 'подкова',
+              hero: 'Зои',
+              hint: 'Птица на картинке — <b>СОВА</b>. Замени букву <b>С</b> на <b>К</b> и приклей спереди слово <b>ПОД</b>!'
+            });
+            break;
+          case 10:
+            renderInputStage({
+              badge: '🕵️‍♀️ Этап 10 • Шифр Цезаря',
+              title: 'Перехват сообщения',
+              question: 'Саджа Бойз сдвинули каждую букву слова на <b>1 шаг вперёд</b> по русскому алфавиту (А→Б, Б→В). Сдвинь каждую букву на 1 шаг назад и расшифруй слово!',
+              extraHtml: `
+                <div class="cipher-word">Н Ф И Ь Л Б</div>
+                <div class="alphabet-strip">А Б В Г Д Е Ё Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я</div>
+              `,
+              placeholder: 'Расшифрованное слово...',
+              answers: 'музыка',
+              hero: 'Руми',
+              hint: 'Перед Н стоит <b>М</b>, перед Ф стоит <b>У</b>, перед И стоит <b>З</b>... Продолжай!'
+            });
+            break;
+          case 11:
+            renderDarknessStage();
+            break;
+          case 12:
+            renderMelodyStage();
+            break;
+          case 13:
+            renderInputStage({
+              badge: '🏃‍♀️ Этап 13 • Поиск по квартире №2',
+              title: 'Вторая секретная записка',
+              question: escapeHtml(config.spot2Text),
+              numeric: true,
+              placeholder: 'Введи код с бумажки...',
+              answers: config.spot2Code,
+              hero: 'Миры',
+              hint: 'Обыщи загаданное место — там лежит бумажка с цифрами!'
+            });
+            break;
+          case 14:
+            renderInputStage({
+              badge: '🏀 Этап 14 • Баскетбольный турнир',
+              title: 'Счёт за все 4 четверти',
+              question: 'Баскетбольный матч длится <b>4 четверти</b>. В 1-й четверти команда Лизочка набрала <b>6 очков</b>, а в каждой следующей — на <b>2 очка больше</b>, чем в предыдущей. Сколько всего очков набрали за весь матч?',
+              numeric: true,
+              placeholder: 'Общее число очков...',
+              answers: '36, тридцать шесть',
+              hero: 'Миры',
+              hint: 'По четвертям: 6 + 8 + 10 + 12. Сложи эти четыре числа!'
+            });
+            break;
+          case 15:
+            renderVoiceStage();
+            break;
+          case 16:
+            renderSolfeggioStage();
+            break;
+          case 17:
+            renderInputStage({
+              badge: '👑 Этап 17 • Ребус №3',
+              title: 'Праздничный титул',
+              question: 'Запятые справа от картинки убирают столько же последних букв из слова. Какой титул получился?',
+              extraHtml: `
+                <div class="rebus-box">
+                  <div class="rebus-emoji"><span>👑</span></div>
+                  <span class="rebus-commas">, ,</span>
+                  <span class="rebus-plus">+</span>
+                  <div class="rebus-emoji"><span>🦁</span></div>
+                  <span class="rebus-plus">+</span>
+                  <span class="rebus-token">А</span>
+                </div>
+              `,
+              placeholder: 'Введи слово...',
+              answers: 'королева',
+              hero: 'Руми',
+              hint: 'Первая картинка — <b>КОРОНА</b>, две запятые убирают 2 последние буквы (остаётся <b>КОРО</b>). Дальше <b>ЛЕВ</b> и буква <b>А</b>!'
+            });
+            break;
+          case 18:
+            renderInputStage({
+              badge: '☎️ Этап 18 • Кнопочный шифр',
+              title: 'Код старого телефона',
+              question: 'Первая цифра в паре — номер кнопки, вторая — какая по счёту буква на этой кнопке (например, <b>2-1</b> — это <b>А</b>). Расшифруй слово!',
+              extraHtml: `
+                <div class="cipher-word" style="font-size:20px; letter-spacing:0.06em;">4-4, 5-3, 8-1, 2-1, 3-1, 9-1</div>
+                <div class="keypad-grid">
+                  <div class="key-cell"><div class="key-num">2</div><div class="key-letters">АБВГ</div></div>
+                  <div class="key-cell"><div class="key-num">3</div><div class="key-letters">ДЕЖЗ</div></div>
+                  <div class="key-cell"><div class="key-num">4</div><div class="key-letters">ИЙКЛ</div></div>
+                  <div class="key-cell"><div class="key-num">5</div><div class="key-letters">МНОП</div></div>
+                  <div class="key-cell"><div class="key-num">6</div><div class="key-letters">РСТУ</div></div>
+                  <div class="key-cell"><div class="key-num">7</div><div class="key-letters">ФХЦЧ</div></div>
+                  <div class="key-cell"><div class="key-num">8</div><div class="key-letters">ШЩЪЫ</div></div>
+                  <div class="key-cell"><div class="key-num">9</div><div class="key-letters">ЬЭЮЯ</div></div>
+                  <div class="key-cell"><div class="key-num">0</div><div class="key-letters">ПРОБЕЛ</div></div>
+                </div>
+              `,
+              placeholder: 'Введи разгаданное слово...',
+              answers: 'лошадь',
+              hero: 'Зои',
+              hint: 'На кнопке 4 четвёртая буква — <b>Л</b>, на кнопке 5 третья — <b>О</b>...'
+            });
+            break;
+          case 19:
+            renderInputStage({
+              badge: '🏃‍♀️ Этап 19 • Поиск по квартире №3',
+              title: 'Третья секретная записка',
+              question: escapeHtml(config.spot3Text),
+              numeric: true,
+              placeholder: 'Введи код с бумажки...',
+              answers: config.spot3Code,
+              hero: 'Руми',
+              hint: 'Проверь загаданное место в комнате — там спрятана бумажка с кодом!'
+            });
+            break;
+          case 20:
+            renderPhotoStage();
+            break;
+          case 21:
+            renderScratchStage();
+            break;
+          case 22:
+            renderPuzzleStage();
+            break;
+          case 23:
+            renderFamilyFinaleStage();
+            break;
+          case 24:
+            renderFinale();
+            break;
+        }
+      }
+
+      // --- Режим родителя ---
+      const parentModal = document.getElementById('parentModal');
+      const openParentBtn = document.getElementById('openParentBtn');
+      const closeParentBtn = document.getElementById('closeParentBtn');
+      const pinGate = document.getElementById('pinGate');
+      const parentEditor = document.getElementById('parentEditor');
+      const pinInput = document.getElementById('pinInput');
+      const pinError = document.getElementById('pinError');
+      const pinSubmitBtn = document.getElementById('pinSubmitBtn');
+      const saveStatus = document.getElementById('parentSaveStatus');
+      const jumpSelect = document.getElementById('jumpStepSelect');
+
+      const stepNames = [
+        '0 — Старт',
+        '1 — Сигнал Хантрикс',
+        '2 — Сканер демонов (плавный, камера)',
+        '3 — Ребус №1 (басовый ключ)',
+        '4 — Зеркальный шифр (к зеркалу)',
+        '5 — Виолончель на слух',
+        '6 — Поиск по квартире №1 (загадка)',
+        '7 — Скачки (логика)',
+        '8 — Охота за 3 цветами (камера)',
+        '9 — Ребус №2 (подкова)',
+        '10 — Шифр Цезаря',
+        '11 — Датчик темноты (прятки)',
+        '12 — Повтори мелодию (6 нот)',
+        '13 — Поиск по квартире №2 (загадка)',
+        '14 — Баскетбольный турнир',
+        '15 — Зарядка голосом (микрофон)',
+        '16 — Экзамен по сольфеджио (3 вопроса)',
+        '17 — Ребус №3 (королева)',
+        '18 — Кнопочный шифр',
+        '19 — Поиск по квартире №3 (загадка)',
+        '20 — Фото-миссия',
+        '21 — Сотри туман + сейф',
+        '22 — Пазл 3×3',
+        '23 — Семейные вопросы (2 шт)',
+        '24 — Финал и тайник'
+      ];
+
+      jumpSelect.innerHTML = stepNames.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+
+      function fillParentFields() {
+        document.getElementById('cfgTreasure').value = config.treasure;
+        document.getElementById('cfgSpot1Text').value = config.spot1Text;
+        document.getElementById('cfgSpot1Code').value = config.spot1Code;
+        document.getElementById('cfgSpot2Text').value = config.spot2Text;
+        document.getElementById('cfgSpot2Code').value = config.spot2Code;
+        document.getElementById('cfgSpot3Text').value = config.spot3Text;
+        document.getElementById('cfgSpot3Code').value = config.spot3Code;
+        document.getElementById('cfgQ9').value = config.q9;
+        document.getElementById('cfgA9').value = config.a9;
+        document.getElementById('cfgH9').value = config.h9;
+        document.getElementById('cfgQ10').value = config.q10;
+        document.getElementById('cfgA10').value = config.a10;
+        document.getElementById('cfgH10').value = config.h10;
+        jumpSelect.value = String(state.step);
+      }
+
+      openParentBtn.addEventListener('click', () => {
+        pinInput.value = '';
+        pinError.textContent = '';
+        saveStatus.textContent = '';
+        pinGate.style.display = 'block';
+        parentEditor.style.display = 'none';
+        parentModal.classList.add('open');
+      });
+
+      closeParentBtn.addEventListener('click', () => parentModal.classList.remove('open'));
+
+      pinSubmitBtn.addEventListener('click', () => {
+        if (pinInput.value.trim() === PARENT_PIN) {
+          pinGate.style.display = 'none';
+          parentEditor.style.display = 'block';
+          fillParentFields();
+        } else {
+          pinError.textContent = 'Неверный код. Подсказка: 1010';
+        }
+      });
+
+      document.querySelectorAll('.preset-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('cfgTreasure').value = chip.getAttribute('data-place');
+        });
+      });
+
+      document.getElementById('saveAndCopyBtn').addEventListener('click', async () => {
+        config = {
+          treasure: document.getElementById('cfgTreasure').value.trim() || DEFAULT_CONFIG.treasure,
+          spot1Text: document.getElementById('cfgSpot1Text').value.trim() || DEFAULT_CONFIG.spot1Text,
+          spot1Code: document.getElementById('cfgSpot1Code').value.trim() || DEFAULT_CONFIG.spot1Code,
+          spot2Text: document.getElementById('cfgSpot2Text').value.trim() || DEFAULT_CONFIG.spot2Text,
+          spot2Code: document.getElementById('cfgSpot2Code').value.trim() || DEFAULT_CONFIG.spot2Code,
+          spot3Text: document.getElementById('cfgSpot3Text').value.trim() || DEFAULT_CONFIG.spot3Text,
+          spot3Code: document.getElementById('cfgSpot3Code').value.trim() || DEFAULT_CONFIG.spot3Code,
+          q9: document.getElementById('cfgQ9').value.trim() || DEFAULT_CONFIG.q9,
+          a9: document.getElementById('cfgA9').value.trim() || DEFAULT_CONFIG.a9,
+          h9: document.getElementById('cfgH9').value.trim() || DEFAULT_CONFIG.h9,
+          q10: document.getElementById('cfgQ10').value.trim() || DEFAULT_CONFIG.q10,
+          a10: document.getElementById('cfgA10').value.trim() || DEFAULT_CONFIG.a10,
+          h10: document.getElementById('cfgH10').value.trim() || DEFAULT_CONFIG.h10
+        };
+
+        try { localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(config)); } catch (e) {}
+
+        const encoded = encodeConfigB64(config);
+        const base = window.location.protocol === 'file:'
+          ? window.location.href.split('#')[0]
+          : (window.location.origin + window.location.pathname);
+        const shareUrl = base + '#q=' + encoded;
+
+        try { window.location.hash = 'q=' + encoded; } catch (e) {}
+
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(shareUrl); copied = true; } catch (e) {}
+        }
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+
+        saveStatus.textContent = copied
+          ? 'Сохранено! Готовая ссылка скопирована в буфер обмена.'
+          : 'Сохранено! Скопируй адрес из строки браузера.';
+        render();
+      });
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        stopMedia();
+        state.step = 0;
+        state.photoDataUrl = '';
+        try {
+          localStorage.removeItem(STORAGE_PROGRESS_KEY);
+          localStorage.removeItem(STORAGE_PHOTO_KEY);
+        } catch (e) {}
+        saveStatus.textContent = 'Прогресс сброшен! Квест готов к новому запуску.';
+        render();
+      });
+
+      document.getElementById('jumpStepBtn').addEventListener('click', () => {
+        const target = Number(jumpSelect.value);
+        parentModal.classList.remove('open');
+        goToStep(target);
+      });
+
+      loadProgress();
+      render();
+    })();
+  </script>
+</body>
+</html>
